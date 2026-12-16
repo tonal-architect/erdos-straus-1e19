@@ -1,0 +1,462 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lcm}{\operatorname{lcm}}
+\input{pw_macros}
+
+\title[Type~II solutions of the Erd\H{o}s--Straus equation below $10^{19}$]{Type~II solutions of
+the Erd\H{o}s--Straus equation for all primes below~$10^{19}$, with an independent
+verification of the conjecture to $10^{19}$}
+\author{Michael Bushko}
+\address{Independent researcher, Pennsylvania, USA}
+\email{pro.michael.bushko@gmail.com}
+\urladdr{https://orcid.org/0009-0000-9485-3239}
+\subjclass[2020]{Primary 11D68; Secondary 11Y50}
+\keywords{Erd\H{o}s--Straus conjecture, Egyptian fractions, unit fractions, sieve, computational verification}
+\date{December 16, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We verify that every prime $p < 10^{19}$ has a solution of $4/p = 1/x + 1/y + 1/z$ of
+Type~II, one in which $p$ divides $y$ and $z$ but not $x$. This was previously known for
+$p < 10^{13}$ and is conjectured by Pomerance and Weingartner to hold for all primes. We
+also verify that $4/n = 1/x + 1/y + 1/z$ has a solution in positive integers for every
+$2 \le n \le 10^{19}$. This is an independent confirmation, with different software and
+hardware, of part of a verification to $1.84\cdot 10^{19}$ posted anonymously in August 2026.
+The computation is a modular sieve with
+a 64-bit bit-parallel inner loop; on a 24-core laptop it takes about two days for the
+Type~II result and one day for the other. Every step
+is backed by data that can be rechecked independently: each modular identity used by the
+sieve is verified exhaustively, and each of the $23{,}082{,}725$ numbers the sieve does not
+eliminate is given an explicit factor or an explicit solution. The all-types computation was
+carried out twice, on two machines, with identical output. We also compute the least shift
+parameter of a Type~I and of a Type~II solution for every prime $p \equiv 1 \pmod{24}$
+below \BOUND, and compare how often the smallest shift fails with a heuristic prediction. This is a verification up to a
+bound and says nothing about larger $n$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Erd\H{o}s--Straus conjecture \cite{Erdos50} states that for every integer $n \ge 2$
+the equation
+\begin{equation}\label{eq:es}
+\frac{4}{n} = \frac{1}{x} + \frac{1}{y} + \frac{1}{z}
+\end{equation}
+has a solution in positive integers. It is open. If $d \mid n$ and \eqref{eq:es} is
+solvable for $d$, then it is solvable for $n$ (multiply the three denominators by $n/d$),
+so it is enough to treat primes. Numerical verification has a long history: $10^{14}$
+(Swett, 1999; see \cite{ET}), $2\cdot 10^{14}$ (Bello-Hern\'andez, Benito and Fern\'andez
+\cite{BHBF}), $10^{17}$ (Salez \cite{Salez}), $10^{18}$ (Mihnea and Dumitru \cite{MD}), and,
+in an anonymous preprint posted in August 2026 \cite{AA}, $1.8446744065\cdot 10^{19}$, just
+below $2^{64}$.
+
+For a prime $p$, in any solution of \eqref{eq:es} the prime divides one or two of
+$x, y, z$. Following Elsholtz and Tao \cite{ET}, a solution is of \emph{Type~II} if $p$
+divides exactly two of the denominators; after reordering, $p \nmid x$, $p \mid y$,
+$p \mid z$. Pomerance and Weingartner \cite[Remark~8.2]{PW} report that every prime
+$p < 10^{13}$ has a Type~II solution and conjecture that every prime does; Dahan
+\cite[Section~7]{Dahan} lists the question for $p \equiv 1 \pmod{24}$ among his open problems.
+The verifications to $10^{17}$, $10^{18}$ and $1.84\cdot 10^{19}$ use identities of both
+types and therefore do not address it.
+
+\begin{theorem}\label{thm:main}
+Equation \eqref{eq:es} has a solution in positive integers for every integer $n$ with
+$2 \le n \le 10^{19}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:t2}
+Every prime $p < 10^{19}$ has
+a Type~II solution of \eqref{eq:es}.
+\end{theorem}
+
+Theorem~\ref{thm:t2} is the main result. Theorem~\ref{thm:main} does not extend the verified
+range: it is an independent confirmation, up to $10^{19}$, of the verification in \cite{AA},
+made with different software on different hardware. Both sieves use filters that are certified
+separately. For the numbers that the filters leave over, \cite{AA} records a hash of each
+batch of certificates and publishes samples, while we publish every certificate.
+Theorem~\ref{thm:t2} does not follow
+from \cite{AA}, whose solver accepts a solution of either type.
+
+Both statements are the output of a computation, and their value depends on how far the
+computation can be trusted. We therefore describe exactly what was computed, what was
+checked independently, and what was not (Section~\ref{sec:trust}). The code, the filter
+files, the per-chunk logs and all certificates are public: the code at
+\url{https://github.com/tonal-architect/erdos-straus-1e19},
+and the code together with all data at \url{https://doi.org/10.5281/zenodo.25268225}.
+
+Section~\ref{sec:pw} goes beyond verification. For each of the \NPRIMES\ primes
+$p \equiv 1 \pmod{24}$ below \BOUND\ we compute exactly how far one has to search for a
+Type~I and for a Type~II solution, recall the elementary obstruction responsible for
+the hard primes, and derive from it a prediction, with an explicit constant, for how often
+the first step of the search fails; the prediction agrees with the data to within three
+percent. Several recent preprints treat closely related questions, and
+Section~\ref{sec:pw} says what is theirs. We also
+explain why statistics taken from the survivors of a sieve, which is all that
+verifications of this kind normally report, do not measure how hard a prime is.
+
+Compared with \cite{MD}, which reports about two weeks for $10^{18}$, the sieve here covers
+ten times the range in about 23 hours on one laptop. The gain comes from working in
+native 64-bit integers and from processing 64 candidates per machine operation
+(Section~\ref{sec:sieve}); the mathematical ingredients are those of \cite{Salez}.
+(\cite{AA} reports $411$ GPU-hours on NVIDIA L4 cards for its range.)
+
+\section{Identities}\label{sec:ident}
+
+\begin{lemma}\label{lem:two}
+Let $n \ge 1$ and $t \ge 1$ be integers with $4 \mid n + t$, and put $x = (n+t)/4$ and
+$N = nx$. If $d_1, d_2$ are positive divisors of $N$ with $t \mid d_1 + d_2$, then
+\[
+y = \frac{N}{d_1}\cdot\frac{d_1+d_2}{t}, \qquad z = \frac{N}{d_2}\cdot\frac{d_1+d_2}{t}
+\]
+are positive integers and $(x, y, z)$ solves \eqref{eq:es}.
+\end{lemma}
+\begin{proof}
+Both factors in each product are integers. We have
+$1/y + 1/z = t(d_1 + d_2)/(N(d_1+d_2)) = t/(nx)$, and
+$1/x + t/(nx) = (n+t)/(nx) = 4/n$.
+\end{proof}
+
+We call $t$ the \emph{shift}. For $n \equiv 1 \pmod 4$ the shifts are the
+$t \equiv 3 \pmod 4$.
+
+\begin{lemma}\label{lem:t2}
+In Lemma~\ref{lem:two} let $n = p$ be prime, suppose $d_1 \mid x$ and $d_2 \mid x$, and
+suppose $p \nmid t$. Then the solution is of Type~II.
+\end{lemma}
+\begin{proof}
+Since $d_1 \mid x$, $y = p \cdot (x/d_1)\cdot((d_1+d_2)/t)$ is a multiple of $p$, and
+likewise $z$. If $p \mid x$ then $p \mid 4x - p = t$.
+\end{proof}
+
+\begin{proposition}\label{prop:easy}
+Every prime $p \not\equiv 1 \pmod{24}$ has a Type~II solution of \eqref{eq:es}:
+\begin{enumerate}
+\item $p = 2$: $(x,y,z) = (1,2,2)$.
+\item $p \equiv 3 \pmod 4$: $x = (p+1)/4$, $y = z = 2px$.
+\item $p \equiv 5 \pmod 8$: $x = (p+3)/4$, $y = px$, $z = px/2$.
+\item $p \equiv 17 \pmod{24}$: $x = (p+3)/4$, $y = px(x+1)/3$, $z = p(x+1)/3$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Case (1) is immediate. The others are Lemma~\ref{lem:two} with $(t, d_1, d_2)$ equal to
+$(1,1,1)$, $(3,1,2)$ and $(3,1,x)$ respectively. In (3), $p + 3 \equiv 0 \pmod 8$, so $x$
+is even and $2 \mid x$. In (4), $p \equiv 2 \pmod 3$ gives $4x = p + 3 \equiv 2 \pmod 3$,
+so $x \equiv 2$ and $3 \mid 1 + x$. In each case $0 < x < p$, so $p \nmid x$, while $p$
+divides $y$ and $z$. A prime $p > 3$ is in exactly one of the classes $3 \pmod 4$,
+$5 \pmod 8$, $17 \pmod{24}$, $1 \pmod{24}$, and $p = 3$ is in the first.
+\end{proof}
+
+In particular \eqref{eq:es} is solvable for every prime $p \not\equiv 1 \pmod{24}$; this
+is classical (see \cite{Mordell}). All remaining work concerns $n \equiv 1 \pmod{24}$.
+
+\begin{definition}\label{def:filter}
+A \emph{filter} is a tuple $(m, r; c, t, a, b)$ of positive integers with
+$t \equiv 3 \pmod 4$ and $c \in \{1,\dots,5\}$. It is \emph{valid} if for every positive
+integer $n$ with $n \equiv 1 \pmod{24}$ and $n \equiv r \pmod m$, writing $x = (n+t)/4$,
+we have $a \mid x$, $b \mid x$ and $t \mid d_1 + d_2$, where
+\[
+(d_1, d_2) =
+\begin{cases}
+(a,\; b) & c = 1,\\
+(a,\; nb) & c = 2,\\
+(a,\; x/b) & c = 3,\\
+(a,\; nx/b) & c = 4,\\
+(na,\; x/b) & c = 5.
+\end{cases}
+\]
+\end{definition}
+
+In every case $d_1$ and $d_2$ divide $nx$, so by Lemma~\ref{lem:two} a valid filter gives
+an explicit solution for every $n$ in its class. For $c \in \{1, 3\}$ both divisors divide
+$x$, so by Lemma~\ref{lem:t2} the solution is of Type~II for every prime $p$ in the class
+with $p \nmid t$.
+
+\begin{lemma}\label{lem:period}
+Whether the conditions of Definition~\ref{def:filter} hold for a given $n \equiv 1
+\pmod 4$ depends only on $n$ modulo $P = 4\,\lcm(a,b)\,t$.
+\end{lemma}
+\begin{proof}
+The conditions $a \mid x$, $b \mid x$ depend on $n$ modulo $4\,\lcm(a,b)$. Given these,
+$x/b$ modulo $t$ depends on $x$ modulo $bt$, hence on $n$ modulo $4bt$, and $n$ modulo
+$t$ depends on $n$ modulo $t$. Each $d_1 + d_2$ is a polynomial in $a$, $b$, $n$, $x/b$,
+and $4\,\lcm(a,b)$, $4bt$, $t$ all divide $P$.
+\end{proof}
+
+Consequently a filter is valid if and only if the conditions hold for one representative
+of every residue class modulo $\lcm(24m, P)$ inside $\{n \equiv 1 \ (24),\ n \equiv r\
+(m)\}$, which is a finite check.
+
+The filters are found by a search over $(a, b, t)$ (linear congruences in $n$ for
+$c \in \{1,2,3,5\}$ and a quadratic one for $c = 4$); how they are found is irrelevant to
+correctness, since each is validated afterwards. We use two filter files.
+
+\begin{center}
+\begin{tabular}{lrrrrl}
+\toprule
+File & filters & moduli & largest $m$ & largest $t$ & types $c$\\
+\midrule
+$\mathcal F$ (all types) & 90{,}810 & 1{,}698 & 5{,}099 & 35{,}567 & 1--5\\
+$\mathcal F_{\mathrm{II}}$ (Type~II only) & 174{,}088 & 3{,}998 & 11{,}999 & 83{,}951 & 1, 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+It is known (Mordell, Schinzel, Yamamoto; see \cite{Mordell,Yamamoto}) that identities of
+this kind cannot cover a residue class $r \bmod m$ in which $r$ is a square modulo $m$.
+This is why the sieve always leaves survivors and cannot by itself prove the conjecture.
+
+\section{The computation}\label{sec:sieve}
+
+Let $G = 24\cdot 5\cdot 7\cdot 11\cdot 13\cdot 17\cdot 19\cdot 23\cdot 29 =
+25{,}878{,}772{,}920$.
+
+\subsection*{Wheel} Let $W$ be the set of residues $\rho \in [0, G)$ with $\rho \equiv 1
+\pmod{24}$ that lie in no filter class $(m, r)$ with $m \mid G/24$. For $\mathcal F$,
+$|W| = 2{,}619{,}502$; for $\mathcal F_{\mathrm{II}}$, $|W| = 3{,}328{,}803$. (Salez's
+identities leave $2{,}101{,}514$ classes \cite{MD}; our search misses some identities,
+which costs time but not correctness.) Every $n \equiv 1 \pmod{24}$ whose residue modulo
+$G$ is not in $W$ lies in a valid filter class.
+
+\subsection*{Candidates and chunks} The candidates are $n = \rho + kG$ with $\rho \in W$
+and $0 \le k \le \lfloor 10^{19}/G \rfloor = 386{,}417{,}085$. The range of $k$ is cut into
+chunks of $65{,}536$ consecutive values; chunks are independent of each other, and for each
+chunk the program records the number of candidates, the number surviving stage~1, the
+number of perfect squares, and the survivors. All candidates are below $2^{64}$.
+
+\subsection*{Stage 1} For a fixed $\rho$ the candidates of a chunk are indexed by $k$ and
+represented by a bit array. For a modulus $m$ coprime to $G$, membership of $\rho + kG$ in
+the filter classes modulo $m$ is periodic in $k$, so the pattern for 64 consecutive $k$
+is one of $m$ precomputed 64-bit words, and it is combined into the bit array with one
+AND per 64 candidates. We use the 48 (for $\mathcal F$) or 96 (for $\mathcal
+F_{\mathrm{II}}$) moduli of highest density in this stage.
+
+\subsection*{Stage 2} For each bit still set, the program first tests whether $n$ is a
+perfect square (exactly, by a floating-point estimate of the root followed by a 64-bit
+integer check of five neighbouring values); squares greater than $1$ are composite and are
+only counted. Otherwise $n$ is tested against all remaining moduli by table lookup. A
+candidate in no filter class is a \emph{survivor} and is written to disk.
+
+\subsection*{Survivors} Each survivor $n$ is given one of two certificates:
+\begin{itemize}
+\item \textsc{composite}: an integer $f$ with $1 < f < n$ and $f \mid n$, or
+\item \textsc{solution}: positive integers $x, y, z$ with $4xyz = n(xy + yz + zx)$.
+\end{itemize}
+A primality test is used only to decide which to look for; neither certificate depends on
+it. Solutions are found by Lemma~\ref{lem:two}, trying $t = 3, 7, 11, \dots$ and all pairs
+of divisors of $nx$ of the forms $d$ and $nd$ with $d \mid x$; in the Type~II computation
+only divisors of $x$ are used and the condition $p \nmid x$, $p \mid y$, $p \mid z$ is
+tested on the result.
+
+\subsection*{Proof of Theorem~\ref{thm:main} from the output} By induction on $n$. Let
+$2 \le n \le 10^{19}$. If $n$ has a divisor $d$ with $1 < d < n$, a solution for $d$ gives
+one for $n$. If $n$ is a prime not congruent to $1$ modulo $24$, use
+Proposition~\ref{prop:easy}. Otherwise $n$ is a prime $\equiv 1 \pmod{24}$, hence a
+non-square, and one of the following holds: its residue modulo $G$ is outside $W$; it is
+removed in stage 1 or stage 2; or it is a survivor. In the first two cases it lies in a
+valid filter class. In the third it has a \textsc{solution} certificate, since a prime has
+no \textsc{composite} certificate. \qed
+
+\subsection*{Proof of Theorem~\ref{thm:t2} from the output} Let $p$ be a prime below the
+bound. If $p \not\equiv 1 \pmod{24}$ use Proposition~\ref{prop:easy}. If $p \equiv 1
+\pmod{24}$ and $p \le 10^{7}$, a Type~II solution was computed directly for each of the
+$82{,}887$ such primes. If $p > 10^7$, then $p$ exceeds every shift in $\mathcal
+F_{\mathrm{II}}$, so if $p$ lies in a filter class Lemma~\ref{lem:t2} applies; otherwise
+$p$ is a survivor of the sieve run with $\mathcal F_{\mathrm{II}}$ and has a
+\textsc{solution} certificate that was checked to be of Type~II. \qed
+
+\section{What was checked, and how}\label{sec:trust}
+
+A claim of this kind can fail in four ways: a filter is not valid; the program does not
+compute what Section~\ref{sec:sieve} describes; part of the range is skipped; or the
+hardware makes an undetected error. We address each. All checks below are separate
+programs whose output is part of the public record.
+
+\begin{enumerate}
+\item \textbf{Filters.} Every filter was validated by the finite check after
+Lemma~\ref{lem:period}, constructing $(x, y, z)$ for each representative and testing
+$4xyz = n(xy+yz+zx)$ in exact integer arithmetic: $22{,}856{,}598$
+classes for $\mathcal F$ and $276{,}122{,}302$ for $\mathcal F_{\mathrm{II}}$, with no
+failure.
+\item \textbf{Wheel.} The set $W$ was recomputed from the filter file by direct
+enumeration of all $n \equiv 1 \pmod{24}$ below $G$, by a program that shares no code with
+the sieve, and compared with the table the sieve uses; the two agree for both filter files.
+\item \textbf{Sieve kernel.} On windows of the range, the compiled kernel's survivor set
+was compared with a slow reference that tests every candidate against every filter with
+exact integers. Because survivors are rare, windows drawn at random contain none; we
+therefore also used windows chosen to contain survivors of the production runs (their
+residues together with 3{,}000 random residues, $4{,}096$ values of $k$): all $1{,}829$
+survivors in eight windows for $\mathcal F$
+and all $302$ in four windows for $\mathcal F_{\mathrm{II}}$ were reproduced exactly, with
+no extra and no missing number.
+\item \textbf{Coverage.} A separate program reads the per-chunk logs and confirms that the
+chunks are contiguous from $k = 0$ to the end of the range.
+\item \textbf{Squares.} The number of perfect squares the sieve reports in each chunk was
+recomputed by a different method (walking over the roots $s$ and testing $s^2$ against the
+wheel and stage-1 moduli) and agrees in every chunk. A block of candidates skipped or
+shifted inside a chunk would change this count.
+\item \textbf{Certificates.} A standalone program using only built-in integer arithmetic
+reads the list of survivors and the certificate file and checks that every survivor has
+exactly one certificate and that it is valid (and of Type~II where claimed).
+\item \textbf{Hardware.} Neither machine has error-correcting memory. For
+Theorem~\ref{thm:main} the whole range was sieved independently on two machines (an Intel
+Core Ultra 9 275HX laptop and an Intel Core i9-13900K desktop);
+per-chunk counts and survivor lists are identical on all $5{,}897$ chunks and all
+$23{,}082{,}725$ survivors, and on the upper half the two
+certificate files are byte-identical. For Theorem~\ref{thm:t2} the range up to $10^{18}$
+was run in full on both machines: the counts agree on all $590$ chunks, the lists of
+$707{,}273$ survivors are identical, and the two certificate files are byte-identical. Above
+$10^{18}$ each machine re-ran a stratified random sample of $10\%$ of the other machine's
+chunks, drawn with a fixed seed before any of the sampled chunks had been run. The output was
+identical in both directions: $318$ chunks with $387{,}295$ survivors from the laptop's share,
+and $212$ chunks with $257{,}530$ survivors from the desktop's. This
+follows the practice of the Goldbach verification \cite{OHP}, where one tenth of the range
+was double-checked. The part of Theorem~\ref{thm:t2} above $10^{18}$ therefore rests on a
+single pass plus a sample; a reader who needs more can rerun any chunk from the public
+code in about 30 seconds on comparable hardware.
+\end{enumerate}
+
+What is \emph{not} independently certified is the elimination of an individual candidate
+by a filter in the production run: the sieve does not store, for each of the roughly
+$10^{15}$ candidates, which filter removed it. That step is covered by items (3) and (7)
+only.
+
+\section{Results}
+
+\subsection*{Theorem~\ref{thm:main}} The sieve with $\mathcal F$ examined
+$1{,}012{,}220{,}329{,}611{,}172$ candidates in $5{,}897$ chunks, covering every
+$n \equiv 1 \pmod{24}$ below $10{,}000{,}000{,}021{,}002{,}111{,}120$. It found
+$318{,}100{,}717$ squares and $23{,}082{,}725$ survivors, of which $15{,}076{,}720$ are
+composite and $8{,}006{,}005$ are primes with an explicit solution. No candidate was left
+unresolved. Sieving took $83{,}594$ seconds on the laptop and resolving the survivors about
+$2.2$ hours.
+
+\subsection*{Theorem~\ref{thm:t2}} The sieve with $\mathcal F_{\mathrm{II}}$ examined
+$1{,}286{,}306{,}355{,}128{,}058$ candidates in $5{,}897$ chunks (chunks $0$--$3{,}773$ on
+the laptop, $3{,}774$--$5{,}896$ on the desktop). It found $291{,}995{,}426$ squares and
+$7{,}151{,}358$ survivors, of which $4{,}423{,}308$ are composite and $2{,}728{,}050$ are
+primes with an explicit Type~II solution; none unresolved. Sieving took about $30$ hours for
+the laptop's $3{,}774$ chunks and about $19$ hours for the desktop's $2{,}123$.
+
+\subsection*{Shifts} For a survivor, the resolver reports the least shift $t$ for which
+Lemma~\ref{lem:two} yields a solution (respectively a Type~II solution). Table~\ref{tab:t}
+gives the distribution. These are statistics of the survivors only: primes removed by a
+filter have a solution with the shift of that filter, which need not be their least.
+
+\begin{table}[h]
+\caption{Least shift $t$ among prime survivors. Left: any solution, $n \le 10^{19}$.
+Right: Type~II, $n \le 10^{19}$.}\label{tab:t}
+\begin{tabular}{rrr@{\qquad}rrr}
+\toprule
+$t$ & any type & Type II & $t$ & any type & Type II\\
+\midrule
+3 & 2{,}544{,}133 & 768{,}819 & 75 & 414 & 426\\
+7 & 1{,}685{,}220 & 539{,}020 & 79 & 487 & 579\\
+11 & 1{,}321{,}189 & 448{,}490 & 83 & 228 & 300\\
+15 & 756{,}731 & 283{,}480 & 87 & 96 & 179\\
+19 & 679{,}986 & 238{,}209 & 91 & 40 & 51\\
+23 & 350{,}325 & 140{,}634 & 95 & 44 & 83\\
+27 & 285{,}968 & 102{,}065 & 99 & 22 & 32\\
+31 & 149{,}624 & 76{,}331 & 103 & 10 & 32\\
+35 & 85{,}109 & 46{,}833 & 107 & 8 & 30\\
+39 & 51{,}577 & 29{,}086 & 111 & 4 & 19\\
+43 & 37{,}860 & 15{,}140 & 115 & 2 & 7\\
+47 & 25{,}467 & 16{,}788 & 119 & 0 & 8\\
+51 & 10{,}670 & 6{,}884 & 123 & 0 & 1\\
+55 & 9{,}189 & 6{,}067 & 127 & 0 & 3\\
+59 & 6{,}290 & 4{,}350 & 131 & 3 & 3\\
+63 & 2{,}749 & 2{,}025 & 135 & 0 & 3\\
+67 & 1{,}228 & 742 & 139 & 0 & 0\\
+71 & 1{,}332 & 1{,}329 & 143 & 0 & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sloppypar}
+The largest shift needed for Theorem~\ref{thm:main} is $t = 131$, for the three primes
+$4{,}994{,}614{,}427{,}119{,}973{,}041$, $6{,}997{,}626{,}847{,}528{,}427{,}881$ and
+$9{,}110{,}181{,}748{,}176{,}549{,}769$. The largest Type~II shift among survivors is $t = 143$, for
+$4{,}888{,}926{,}883{,}453{,}933{,}321$ and $5{,}238{,}125{,}261{,}164{,}811{,}401$. These are maxima over survivors only and are not the largest least shifts in the range;
+see Section~\ref{sec:pw}.
+\end{sloppypar}
+
+\input{sec_pw}
+
+\section{Reproducing the computation}
+
+The software is Python 3.12 with numba 0.68 (compiled, multi-threaded inner loop), numpy,
+sympy and gmpy2. The code is at
+\url{https://github.com/tonal-architect/erdos-straus-1e19},
+and the code together with all data at \url{https://doi.org/10.5281/zenodo.25268225}; the README
+gives the command line for every run, and \texttt{SHA256SUMS.txt} a checksum for every
+file. The code is released under the MIT license and the data under CC~BY~4.0. A chunk is identified by its first $k$; any chunk can be
+rerun in isolation and compared with the published per-chunk record and survivor list.
+
+\section*{Use of AI tools}
+The software and the text of this paper were written by an AI system (Claude, Anthropic)
+working under the author's direction. The author set the goals, ran the computations and made
+the decisions about checking and publication. The prediction in Section~\ref{sec:pw} has not
+been reviewed by an outside mathematician. The author takes full responsibility for the
+content.
+
+\begin{thebibliography}{99}
+\bibitem{AA} Anonymous, Local obstructions and slowly growing search depth in the
+Erd\H{o}s--Straus conjecture: a classified census to $10^{15}$ and a certified verification
+to $1.8446744065\times 10^{19}$, working draft, version 9, August 2026, file
+\texttt{es\_paper.pdf} and release v3 (2026-08-29) of
+\url{https://github.com/Attitude-Adjuster/erdos-strauss}.
+\bibitem{Baudis} P. Baudi\v{s}, research notes on the Erd\H{o}s--Straus conjecture, file
+\texttt{BRAINSTORM/s7\_window\_lottery.md}, October 2026,
+\url{https://github.com/pasky/erdos-straus}.
+\bibitem{BHBF} M. Bello-Hern\'andez, M. Benito and E. Fern\'andez, On Egyptian fractions,
+arXiv:1010.2035.
+\bibitem{Casafranca} A. Casafranca, Erd\H{o}s--Straus conjecture: blind shifts, conditional
+results and computations, preprint, November 2026, Zenodo, doi:10.5281/zenodo.24569380.
+\bibitem{Dahan} B. Dahan, Sieve dimension and search depth for the Erd\H{o}s--Straus
+conjecture, $n \equiv 1 \pmod{24}$, arXiv:2608.24035.
+\bibitem{Dahan2} B. Dahan, Composite witness sieves, Kneser--Plancherel containers, and the
+exponent $5/7$ for the Erd\H{o}s--Straus conjecture, arXiv:2611.08717.
+\bibitem{DiVito} T. Di Vito, The arithmetic of depth in Egyptian-fraction problems, preprint,
+December 2026, \url{https://github.com/DiVitoTommaso/egyptian-fractions-depth}.
+\bibitem{ET} C. Elsholtz and T. Tao, Counting the number of solutions to the
+Erd\H{o}s--Straus equation on unit fractions, \emph{J. Aust. Math. Soc.} \textbf{94}
+(2013), 50--105.
+\bibitem{Erdos50} P. Erd\H{o}s, Az $1/x_1 + 1/x_2 + \dots + 1/x_n = a/b$ egyenlet
+eg\'esz sz\'am\'u megold\'asair\'ol, \emph{Mat. Lapok} \textbf{1} (1950), 192--210.
+\bibitem{FHRSS} E. Fuchs, C. Hsu, J. Rickards, D. Schindler and K. E. Stange, Primes
+represented by shifted quadratic forms: on primitivity and congruence classes,
+arXiv:2504.20289.
+\bibitem{Hughes} T. B. Hughes, Erd\H{o}s--Straus: a sieve bound on the Type~II branch for fixed
+shifts, preprint with a Lean~4 formalization, December 2026,
+\url{https://mathdiscoveries.org/results/erdos-straus-type-ii}.
+\bibitem{Isik} M. I\c{s}{\i}k, Hard primes in the Erd\H{o}s--Straus equation: smallest solutions,
+two criteria, and records, preprint, October 2026, Zenodo, doi:10.5281/zenodo.23327124.
+% Names as printed on the first page of the paper ("Spiridon Mihnea, Bogdan C. Dumitru").
+% The arXiv listing inverts the second one ("Dumitru C. Bogdan").
+\bibitem{MD} S. Mihnea and B. C. Dumitru, Further verification and
+empirical evidence for the Erd\H{o}s--Straus conjecture, arXiv:2509.00128.
+\bibitem{Mordell} L. J. Mordell, \emph{Diophantine Equations}, Academic Press, 1969.
+\bibitem{OHP} T. Oliveira e Silva, S. Herzog and S. Pardi, Empirical verification of the
+even Goldbach conjecture and computation of prime gaps up to $4\cdot 10^{18}$,
+\emph{Math. Comp.} \textbf{83} (2014), 2033--2060.
+\bibitem{PW} C. Pomerance and A. Weingartner, Exceptions to the
+Erd\H{o}s--Straus--Schinzel conjecture, arXiv:2511.16817.
+\bibitem{Salez} S. E. Salez, The Erd\H{o}s--Straus conjecture: new modular equations and
+checking up to $N = 10^{17}$, arXiv:1406.6307.
+\bibitem{Vaughan} R. C. Vaughan, On a problem of Erd\H{o}s, Straus and Schinzel,
+\emph{Mathematika} \textbf{17} (1970), 193--198.
+\bibitem{Yamamoto} K. Yamamoto, On the Diophantine equation $4/n = 1/x + 1/y + 1/z$,
+\emph{Mem. Fac. Sci. Kyushu Univ. Ser. A} \textbf{19} (1965), 37--47.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,218 @@
+\section{Least shifts and the Pomerance--Weingartner conjecture}\label{sec:pw}
+
+Theorem~\ref{thm:t2} confirms the conjecture of Pomerance and Weingartner
+\cite[Remark~8.2]{PW} for $m = 4$ over a range about $10^{6}$ times longer than the one
+they report. It gives no information about larger primes. The statement ``every prime has
+a Type~II solution'' implies the Erd\H{o}s--Straus conjecture, so it is at least as hard,
+and nothing in this paper is a step towards proving either. What a computation can add is
+a quantitative picture of \emph{how} primes acquire Type~II solutions and how the
+difficulty grows. This section supplies one: exact data for every prime up to
+\BOUND, the elementary obstruction behind the hard cases, and a prediction derived from
+that obstruction which agrees with the data to within three percent.
+
+\subsection*{Related work} Several recent preprints study the same quantities, and part of
+what follows was obtained there first. As far as we know none of them has been refereed yet.
+Dahan \cite{Dahan,Dahan2} determined exactly when the shifts $3$ and $7$ fail and estimated
+how many primes are affected. Casafranca \cite{Casafranca} proved that each fixed shift fails
+for $\asymp N(\log N)^{-3/2}$ primes up to $N$, and computed the quantity called $t(p)$ below
+for the primes $p < 10^{11}$ in Mordell's six classes modulo $840$. Di~Vito \cite{DiVito}
+computed $(t(p)-3)/4$ for all such primes up to $10^{10}$, and I\c{s}{\i}k \cite{Isik} had done so
+up to $2\cdot 10^{7}$. The anonymous preprint \cite{AA} computed $t(p)$ for all
+$932{,}642{,}160{,}749$ primes in Mordell's six classes modulo $840$ up to $10^{15}$, classified
+why each smaller shift fails, and gave Selberg--Delange constants for the model in which the
+shifted value is an unrestricted integer. Baudi\v{s} \cite{Baudis} computed the quantity called
+$t_{\mathrm{II}}(p)$ below for all primes $p \equiv 1 \pmod 4$ up to $10^{7}$. Hughes \cite{Hughes}
+bounded the number of primes at which several given shifts fail together. We say at each point
+what is taken from these sources. What we have not found elsewhere is the computation of the
+least Type~I shifts, that of the least Type~II shifts beyond $10^{7}$, and the constant in
+\eqref{eq:pred}, which is for the shifted values of primes rather than of integers.
+
+\subsection{Definitions}
+
+\begin{definition}
+For a prime $p \equiv 1 \pmod{24}$ and $t \equiv 3 \pmod 4$ with $p \nmid t$, put
+$x = (p+t)/4$. Let $t_{\mathrm{II}}(p)$ be the least such $t$ for which $x$ has divisors
+$d_1, d_2$ with $t \mid d_1 + d_2$, and $t_{\mathrm{I}}(p)$ the least such $t$ for which
+$x$ has divisors $d_1, d_2$ with $t \mid d_1 + p\,d_2$. Let
+$t(p) = \min(t_{\mathrm{I}}(p), t_{\mathrm{II}}(p))$.
+\end{definition}
+
+\begin{proposition}\label{prop:types}
+Let $p \equiv 1 \pmod{24}$ be prime. Then $p$ has a Type~II solution of \eqref{eq:es} if
+and only if $t_{\mathrm{II}}(p) < \infty$, and a Type~I solution if and only if
+$t_{\mathrm{I}}(p) < \infty$. Every solution is of one of the two types.
+\end{proposition}
+\begin{proof}
+Let $(x, y, z)$ be a solution. Not all three denominators are multiples of $p$, since
+otherwise $4$ would be a sum of three unit fractions; reorder so that $p \nmid x$. Then
+$t = 4x - p$ is positive, $t \equiv 3 \pmod 4$, $p \nmid t$, and $1/y + 1/z = t/N$ with
+$N = px$. Write $y = g y'$, $z = g z'$ with $\gcd(y', z') = 1$, so that
+$N(y' + z') = t g y' z'$. Since $y'z'$ is prime to $y' + z'$, it divides $N$; put
+$M = N/(y'z')$, $h = \gcd(t, y' + z')$ and $t = h t'$. Then $M (y'+z')/h = t' g$ with
+$t'$ prime to $(y'+z')/h$, so $t' \mid M$. Hence $d_1 = t' z'$ and $d_2 = t' y'$ divide
+$N$, $t \mid d_1 + d_2$, and Lemma~\ref{lem:two} with these divisors returns $(x, y, z)$.
+
+If $p$ divides both $d_1$ and $d_2$, replace them by $d_1/p$, $d_2/p$; these divide $x$,
+and $t$ still divides their sum because $p \nmid t$. The solution produced by
+Lemma~\ref{lem:two} is unchanged. So we may assume that $p$ divides at most one of
+$d_1, d_2$. If it divides neither, both divide $x$, and the solution is of Type~II by
+Lemma~\ref{lem:t2}. If, say, $d_2 = p e$ with $e \mid x$ and $d_1 \mid x$, then
+$t \mid d_1 + p e$, and
+\[
+y = p \cdot \frac{x}{d_1} \cdot \frac{d_1 + p e}{t}, \qquad
+z = \frac{x}{e} \cdot \frac{d_1 + p e}{t} .
+\]
+Here $p \mid y$, while $p \nmid z$: indeed $p \nmid x$, and $p \mid d_1 + pe$ would force
+$p \mid d_1 \mid x$. So $p$ divides exactly one denominator, which is Type~I in the
+terminology of \cite{ET,PW}. Conversely, divisors as in the definitions of
+$t_{\mathrm{II}}$ and $t_{\mathrm{I}}$ produce solutions of the respective types by the
+same computation.
+\end{proof}
+
+\subsection{Exact data}
+
+Dahan \cite{Dahan} reports that for the $3202$ primes $p \equiv 1 \pmod{24}$ below
+$3\cdot 10^{5}$ the least admissible shift never exceeds $63$, which agrees with our value
+$t_{\mathrm{II}}(87{,}481) = 63$.
+We computed $t_{\mathrm{I}}(p)$, $t_{\mathrm{II}}(p)$ and $t(p)$ for \emph{every} prime
+$p \equiv 1 \pmod{24}$ below \BOUND\ (there are \NPRIMES), by factoring $x$ for
+$t = 3, 7, 11, \dots$. This is a direct computation by a single program on one machine; it
+is not certified in the way Theorems~\ref{thm:main} and~\ref{thm:t2} are, and we report
+it as data.
+
+\begin{enumerate}
+\item Every such prime has both a Type~I and a Type~II solution, with
+$t_{\mathrm{I}}(p) \le \MAXI$ and $t_{\mathrm{II}}(p) \le \MAXII$.
+\item $t(p) = t_{\mathrm{II}}(p)$ for all but \NDIFF\ of these primes (\PDIFF): a solution
+with the least possible shift is almost always available in Type~II form.
+\item $t(p) \le \MAXANY$. \RECNOTE
+\end{enumerate}
+
+That solutions of both types exist in this range was known before: for Type~II from
+\cite{PW}, and for Type~I from Bello-Hern\'andez, Benito and Fern\'andez
+\cite[Remark~4.1]{BHBF}, who verified that every prime $p \equiv 1 \pmod 4$ below $10^{14}$ is
+of the form $abc - a - b$ with $b \equiv c \equiv 3 \pmod 4$, which gives a Type~I solution
+(see also \cite[Remark~2.5]{ET}). What item (1) adds is the size of the least shifts.
+
+The values of $t(p)$ can be compared with published ones. Casafranca \cite{Casafranca} finds
+$2{,}399{,}781$ primes $p \equiv 1 \pmod{24}$ below $10^{9}$ at which the shift $3$ fails, and
+gives $t(p) = 103$, $99$ and $95$ for $p = 45{,}195{,}081{,}409$, $92{,}159{,}707{,}201$ and
+$18{,}483{,}104{,}929$; our computation gives the same count and the same three values. The
+maximum $107$ at $p = 8{,}803{,}369$ is found in \cite{Isik}, in \cite{Casafranca}, up to
+$10^{10}$ in \cite{DiVito}, and in \cite{AA}, whose census of the six classes modulo $840$
+gives $107$ as the maximum up to $10^{11}$, $111$ at $p = 654{,}730{,}707{,}409$ as the next
+record, and $155$ as the maximum up to $10^{15}$. The eight record values of $t_{\mathrm{II}}$ below $10^{7}$ listed by
+Baudi\v{s} \cite{Baudis} are the first eight in Table~\ref{tab:rec}. We know of no independent
+check of $t_{\mathrm{I}}$, or of $t_{\mathrm{II}}$ above $10^{7}$.
+
+\input{tab_records}
+
+\subsection{Survivors are not the hard primes}
+
+The largest shift among the survivors of the sieve up to $10^{19}$ is $143$
+(Table~\ref{tab:t}), while Table~\ref{tab:rec} shows larger values of $t_{\mathrm{II}}$
+far below $10^{19}$. There is no contradiction. A prime removed by a filter has a solution
+with the shift of that filter, and the sieve never computes its least shift; the primes
+with the largest least shifts are typically removed by filters with large $t$. Survivor
+statistics therefore say nothing about the maximum of $t_{\mathrm{II}}$, and
+Table~\ref{tab:t} should be read only as a description of the resolver's work.
+
+\subsection{The obstruction}
+
+For an integer $x$ prime to $t$ let $H_t(x)$ be the subgroup of
+$(\mathbb Z/t\mathbb Z)^{\times}$ generated by the primes dividing $x$.
+
+\begin{lemma}\label{lem:obs}
+Let $\gcd(x, t) = 1$. If $-1 \notin H_t(x)$, then $x$ has no divisors $d_1, d_2$ with
+$t \mid d_1 + d_2$. For $t = 3$ the converse holds.
+\end{lemma}
+\begin{proof}
+If $t \mid d_1 + d_2$ then $-1 \equiv d_1 d_2^{-1} \pmod t$ lies in $H_t(x)$. If $t = 3$
+and $-1 \in H_3(x)$, some prime $q \equiv 2 \pmod 3$ divides $x$; take $d_1 = 1$,
+$d_2 = q$.
+\end{proof}
+
+If $t \equiv 3 \pmod 4$ is prime, the squares form a subgroup of odd order $(t-1)/2$,
+which therefore does not contain $-1$. So \emph{if every prime factor of $x = (p+t)/4$ is
+a quadratic residue modulo $t$, the shift $t$ fails}. This is the classical
+quadratic-residue obstruction \cite{Mordell,Yamamoto} in the form it takes for a single
+prime. For $t = 3$ it is the only obstruction: since $x \equiv 1 \pmod 6$ when
+$p \equiv 1 \pmod{24}$,
+\[
+t_{\mathrm{II}}(p) > 3 \iff \text{every prime factor of } (p+3)/4 \text{ is } \equiv 1
+\pmod 3 .
+\]
+This criterion, and its analogue for $t = 7$, are in Dahan \cite[Theorem~2.9]{Dahan2}; see also
+\cite[Section~4]{Casafranca} and \cite[Proposition~4.1]{DiVito}. Since $p \equiv 1 \pmod 3$,
+the conditions $3 \mid d_1 + d_2$ and $3 \mid d_1 + p\,d_2$ are the same, so at the shift $3$
+the two types fail together.
+
+\subsection{A prediction, and a test}
+
+Integers all of whose prime factors lie in a subgroup of index $2$ have density of order
+$(\log X)^{-1/2}$ (Landau). So each shift should fail for a proportion of primes that
+decays only like $(\log p)^{-1/2}$, far more slowly than any power of $p$. This order of
+magnitude is now a theorem: for every fixed $t \equiv 3 \pmod 4$, the number of primes
+$p \le N$, $p \equiv 1 \pmod{24}$, that have no solution of either type with shift $t$ is
+$\asymp_t N(\log N)^{-3/2}$. Dahan \cite[Theorem~4.15]{Dahan} proved it for $t = 7$ and the
+upper bound for $t = 3$ \cite[Proposition~4.14]{Dahan}; Casafranca \cite[Section~5]{Casafranca}
+proved it for every $t$, as a consequence of a theorem of Fuchs, Hsu, Rickards, Schindler and
+Stange \cite{FHRSS} on primes represented by shifted quadratic forms; and Di~Vito
+\cite[Theorem~4.2]{DiVito} gives another argument for $t = 3$. None of these results produces
+a constant. For $t = 3$ one can be predicted. Model $x = (p+3)/4$ as an integer $\equiv 1 \pmod 6$ in which
+a prime $q \ge 5$ divides $x$ with probability $1/(q-1)$ (the residue $x \equiv 3/4$ being
+excluded because $p$ is prime). The usual treatment of such a product, with the
+Wirsing factor $e^{\gamma/2}/\sqrt{\pi}$ for a multiplicative condition of dimension
+$1/2$ and a factor $2$ because $x \equiv 1$ rather than $\pm 1 \pmod 3$, gives
+\begin{equation}\label{eq:pred}
+\operatorname{Prob}\bigl(t_{\mathrm{II}}(p) > 3\bigr) \;\approx\;
+\frac{2e^{\gamma/2}}{\sqrt{\pi}} \prod_{\substack{5 \le q \le p/4\\ q \equiv 2 \ (3)}}
+\Bigl(1 - \frac{1}{q-1}\Bigr) \;\sim\; \frac{C}{\sqrt{\log (p/4)}}, \qquad C \approx 1.66 .
+\end{equation}
+The constant is a heuristic, not a theorem. In terms of counts, \eqref{eq:pred} says that the
+number of primes $p \le N$, $p \equiv 1 \pmod{24}$, with $t_{\mathrm{II}}(p) > 3$ should be
+asymptotic to $\tfrac{C}{8}\,N(\log N)^{-3/2}$ with $C/8 \approx 0.207$. The observed ratio is
+$0.226$ at $N = 10^{9}$ and $0.223$ at $N = 10^{11}$; corrections of relative order $1/\log N$
+are to be expected. Whether there is an asymptotic formula at all is left open in
+\cite{DiVito}.
+
+\input{tab_pred}
+
+The prediction exceeds the observed proportion by two to three percent in every range
+(Table~\ref{tab:pred}), which is the accuracy one expects from the leading term of an
+asymptotic of Landau type at this height.
+
+A prime is hard when many consecutive shifts fail together. For $T \equiv 3 \pmod 4$ there are
+$(T+1)/4$ shifts up to $T$, and Hughes \cite[Theorem~2]{Hughes}, adapting an argument of Dahan
+\cite[Theorem~4.3]{Dahan}, proves that the number of primes $p \le N$ with
+$t_{\mathrm{II}}(p) > T$ is $\ll_T N(\log N)^{-1-(T+1)/8}$: each shift contributes at least
+$\tfrac12$ to the exponent. Di~Vito \cite[Conjecture~5.4]{DiVito} conjectures that for $t(p)$
+this is the true order, and finds exponents close to it up to $10^{10}$.
+Table~\ref{tab:tail} makes the same comparison for $t_{\mathrm{II}}$ up to \BOUND. The measured
+exponents are near $(T+1)/8$ and increase with $T$ as predicted, but over two decades
+$\log\log p$ changes so little that they do not test the conjecture sharply. This is the same
+mechanism that limits the known bounds for the number of exceptions to the conjecture
+(Vaughan \cite{Vaughan}; see also \cite{ET}), seen here prime by prime.
+
+\input{tab_tail}
+
+\subsection{Growth of the records}
+
+Over the range of Table~\ref{tab:rec} the record values of $t_{\mathrm{II}}$ lie between
+$0.2\log^2 p$ and $0.5\log^2 p$. A handful of records over eleven decades cannot
+distinguish $\log^2 p$ from other slowly growing functions, and we state no conjecture.
+For the smaller quantity $t(p)$, \cite{AA} fits its records up to $10^{15}$ by $C\log p$ and
+finds that the fit has the right scale but misses the long plateaus between records.
+We do record the question, which the picture above makes natural.
+
+\medskip
+\noindent\textbf{Question.} Is $\max_{p \le N} t_{\mathrm{II}}(p) = O(\log^2 N)$? Is it
+$o(\log^2 N)$?
+\medskip
+
+An affirmative answer to the first part would be far stronger than the conjecture of
+Pomerance and Weingartner, and we do not suggest that it is within reach. In the other
+direction, Casafranca \cite[Section~5.1]{Casafranca} shows that Dickson's prime $k$-tuples
+conjecture implies that $t(p)$, and therefore $t_{\mathrm{II}}(p)$, is unbounded. For the
+smaller quantity $t(p)$, a heuristic of Di~Vito \cite[Section~5]{DiVito} predicts
+$\max_{p \le N} t(p) = O(\log N)$.
