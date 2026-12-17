@@ -304,8 +304,9 @@ no extra and no missing number.
 chunks are contiguous from $k = 0$ to the end of the range.
 \item \textbf{Squares.} The number of perfect squares the sieve reports in each chunk was
 recomputed by a different method (walking over the roots $s$ and testing $s^2$ against the
-wheel and stage-1 moduli) and agrees in every chunk. A block of candidates skipped or
-shifted inside a chunk would change this count.
+wheel and stage-1 moduli) and agrees in every chunk. Agreement of these counts provides an
+additional independent check against skipped or shifted blocks of candidates within a
+chunk, although it cannot detect every possible omission.
 \item \textbf{Certificates.} A standalone program using only built-in integer arithmetic
 reads the list of survivors and the certificate file and checks that every survivor has
 exactly one certificate and that it is valid (and of Type~II where claimed).
