@@ -1,6 +1,8 @@
-# Erdős–Straus equation: Type II solutions for all primes below 10^19, and an independent verification to 10^19
+# Type II solutions of the Erdős–Straus equation for primes below 10^19
 
-Code and data for the paper "Type II solutions of the Erdős–Straus equation for all primes below 10^19, with an independent verification of the conjecture to 10^19" (Michael Bushko, 2026).
+Michael Bushko · Version 1.1 · 18 December 2026
+
+Start with paper.pdf. The source is in code/paper/. The all-types search independently confirms the conjecture up to 10^19. The main contribution is the stronger Type II requirement for primes.
 
 What is claimed:
 
@@ -19,11 +21,21 @@ different hardware, and keeps an explicit certificate for every number the sieve
 eliminate.
 
 - Code: https://github.com/tonal-architect/erdos-straus-1e19
-- Code and all data: https://doi.org/10.5281/zenodo.25268225 (Zenodo)
+- Code and all data: https://doi.org/10.5281/zenodo.25268224 (Zenodo, all versions)
 
 On Zenodo the folders are packed as `code.zip` and `data-*.zip`. Unpack all of them into one
 folder, next to this README, so that `code/` and `data/` sit side by side. Then
 `sha256sum -c SHA256SUMS.txt` checks every file.
+
+## Changes in 1.1
+
+The paper distinguishes the two survivor counts and the extent of replication. The prediction caption now describes a prime-density approximation, with the numerical procedure documented in Section 6. The data, production sieve, filters, certificates and numerical table entries are unchanged. OpenAI Codex (GPT-6) checked the archived certificates and identities, sampled the sieve, corrected the table generator and revised the text.
+
+To rebuild the four table and macro files from the archived summaries, run from the unpacked root with Python and NumPy. This command writes the generated TeX files in code/paper/.
+
+    python code/paper/make_pw_tables.py 1000000000 10000000000 100000000000
+
+The individual minima are recomputable with least_shift_all.py. They are not stored as one row per prime. The standalone PDF duplicates code/paper/paper.pdf. The manifest and checksum file cover the unpacked tree, excluding themselves and this duplicate. The original packaging utility build_release.py records the production workflow and is unnecessary for rebuilding the paper.
 
 ## Check it yourself
 
@@ -94,7 +106,7 @@ filters2_T2_12000.npz`, then the resolver. Section 6: `least_shift_all.py 1e11`,
     code/                 programs, the two filter files, the paper source and PDF
     data/thm1/            all-types run: per-chunk records, survivors, certificates
     data/thm2/            Type II run, the 10% cross-check samples, the repeat to 10^18, small primes
-    data/least_shift/     exact least shifts for every prime p = 1 (mod 24) below 10^11 (Section 6)
+    data/least_shift/     histograms, records and selected exceptional cases through 10^11 (Section 6)
     data/wheels/          wheel tables (rebuildable from the filter files)
     data/logs/            logs of every run and check, per machine
     LICENSE               MIT, for the code
@@ -131,4 +143,4 @@ Copyright (c) 2026 Michael Bushko.
 | Data: everything in `data/` | CC BY 4.0 | `LICENSE-CC-BY-4.0.txt` |
 | Paper: the text, tables and PDF in `code/paper/` (its script `make_pw_tables.py` is MIT) | CC BY 4.0 | `LICENSE-CC-BY-4.0.txt` |
 
-If you use the data or the paper, please credit: Michael Bushko, "Type II solutions of the Erdős–Straus equation for all primes below 10^19, with an independent verification of the conjecture to 10^19", 2026.
+Please cite Michael Bushko, “Type II solutions of the Erdős–Straus equation for primes below 10^19”, version 1.1, 2026, with the DOI of the version used.

@@ -2,7 +2,7 @@
 \usepackage[margin=1.15in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hyphens]{url}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -13,16 +13,15 @@
 \newcommand{\lcm}{\operatorname{lcm}}
 \input{pw_macros}
 
-\title[Type~II solutions of the Erd\H{o}s--Straus equation below $10^{19}$]{Type~II solutions of
-the Erd\H{o}s--Straus equation for all primes below~$10^{19}$, with an independent
-verification of the conjecture to $10^{19}$}
+\hypersetup{pdftitle={Type II solutions of the Erdos--Straus equation for primes below 10 to the power 19},pdfauthor={Michael Bushko}}
+\title[Type~II solutions of the Erd\H{o}s--Straus equation]{Type~II solutions of the Erd\H{o}s--Straus equation for primes below $10^{19}$}
 \author{Michael Bushko}
 \address{Independent researcher, Pennsylvania, USA}
 \email{pro.michael.bushko@gmail.com}
 \urladdr{https://orcid.org/0009-0000-9485-3239}
 \subjclass[2020]{Primary 11D68; Secondary 11Y50}
 \keywords{Erd\H{o}s--Straus conjecture, Egyptian fractions, unit fractions, sieve, computational verification}
-\date{December 16, 2026}
+\date{December 18, 2026. Version 1.1}
 
 \begin{document}
 
@@ -33,13 +32,7 @@ $p < 10^{13}$ and is conjectured by Pomerance and Weingartner to hold for all pr
 also verify that $4/n = 1/x + 1/y + 1/z$ has a solution in positive integers for every
 $2 \le n \le 10^{19}$. This is an independent confirmation, with different software and
 hardware, of part of a verification to $1.84\cdot 10^{19}$ posted anonymously in August 2026.
-The computation is a modular sieve with
-a 64-bit bit-parallel inner loop; on a 24-core laptop it takes about two days for the
-Type~II result and one day for the other. Every step
-is backed by data that can be rechecked independently: each modular identity used by the
-sieve is verified exhaustively, and each of the $23{,}082{,}725$ numbers the sieve does not
-eliminate is given an explicit factor or an explicit solution. The all-types computation was
-carried out twice, on two machines, with identical output. We also compute the least shift
+The all-types sieve left $23{,}082{,}725$ candidates and the Type~II sieve left $7{,}151{,}358$. We supply a factor or a solution for each, together with direct Type~II solutions for $82{,}887$ small primes in the remaining residue class. Two machines agreed on all chunk counts and survivor sets for the all-types computation. For Type~II the repeated run covered the range to $10^{18}$ and a stratified sample above it. We also compute the least shift
 parameter of a Type~I and of a Type~II solution for every prime $p \equiv 1 \pmod{24}$
 below \BOUND, and compare how often the smallest shift fails with a heuristic prediction. This is a verification up to a
 bound and says nothing about larger $n$.
@@ -54,7 +47,7 @@ the equation
 \begin{equation}\label{eq:es}
 \frac{4}{n} = \frac{1}{x} + \frac{1}{y} + \frac{1}{z}
 \end{equation}
-has a solution in positive integers. It is open. If $d \mid n$ and \eqref{eq:es} is
+has a solution in positive integers. It is open. For a prime denominator $p$ we ask for more. Can we always arrange for $p$ to divide exactly two of $x,y,z$? A search that accepts the first solution of either type can leave this question unanswered. If $d \mid n$ and \eqref{eq:es} is
 solvable for $d$, then it is solvable for $n$ (multiply the three denominators by $n/d$),
 so it is enough to treat primes. Numerical verification has a long history: $10^{14}$
 (Swett, 1999; see \cite{ET}), $2\cdot 10^{14}$ (Bello-Hern\'andez, Benito and Fern\'andez
@@ -92,9 +85,7 @@ from \cite{AA}, whose solver accepts a solution of either type.
 Both statements are the output of a computation, and their value depends on how far the
 computation can be trusted. We therefore describe exactly what was computed, what was
 checked independently, and what was not (Section~\ref{sec:trust}). The code, the filter
-files, the per-chunk logs and all certificates are public: the code at
-\url{https://github.com/tonal-architect/erdos-straus-1e19},
-and the code together with all data at \url{https://doi.org/10.5281/zenodo.25268225}.
+files, the per-chunk logs and all certificates are public: see the archive at \url{https://doi.org/10.5281/zenodo.25268224} (all versions).
 
 Section~\ref{sec:pw} goes beyond verification. For each of the \NPRIMES\ primes
 $p \equiv 1 \pmod{24}$ below \BOUND\ we compute exactly how far one has to search for a
@@ -106,11 +97,7 @@ Section~\ref{sec:pw} says what is theirs. We also
 explain why statistics taken from the survivors of a sieve, which is all that
 verifications of this kind normally report, do not measure how hard a prime is.
 
-Compared with \cite{MD}, which reports about two weeks for $10^{18}$, the sieve here covers
-ten times the range in about 23 hours on one laptop. The gain comes from working in
-native 64-bit integers and from processing 64 candidates per machine operation
-(Section~\ref{sec:sieve}); the mathematical ingredients are those of \cite{Salez}.
-(\cite{AA} reports $411$ GPU-hours on NVIDIA L4 cards for its range.)
+The all-types sieve took about 23 hours on the laptop described in Section~\ref{sec:repro}. It processes 64 candidates per word with native integer operations. The mathematical ingredients follow Salez \cite{Salez}.
 
 \section{Identities}\label{sec:ident}
 
@@ -221,6 +208,18 @@ This is why the sieve always leaves survivors and cannot by itself prove the con
 
 Let $G = 24\cdot 5\cdot 7\cdot 11\cdot 13\cdot 17\cdot 19\cdot 23\cdot 29 =
 25{,}878{,}772{,}920$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}\toprule
+Step & Cases removed & Evidence\\\midrule
+Residue classes & Primes outside $1\bmod 24$ & Explicit identities\\
+Wheel and filters & Covered progressions & Divisor identities\\
+Square test & Squares above one & Integer equality\\
+Remaining candidates & Composites or solved cases & Individual certificates\\\bottomrule
+\end{tabular}
+\end{center}
+The first three steps determine which candidates reach the certificate files. Checking those files alone cannot detect an incorrect elimination at an earlier step.
 
 \subsection*{Wheel} Let $W$ be the set of residues $\rho \in [0, G)$ with $\rho \equiv 1
 \pmod{24}$ that lie in no filter class $(m, r)$ with $m \mid G/24$. For $\mathcal F$,
@@ -385,31 +384,31 @@ $t$ & any type & Type II & $t$ & any type & Type II\\
 \end{table}
 
 \begin{sloppypar}
-The largest shift needed for Theorem~\ref{thm:main} is $t = 131$, for the three primes
-$4{,}994{,}614{,}427{,}119{,}973{,}041$, $6{,}997{,}626{,}847{,}528{,}427{,}881$ and
-$9{,}110{,}181{,}748{,}176{,}549{,}769$. The largest Type~II shift among survivors is $t = 143$, for
-$4{,}888{,}926{,}883{,}453{,}933{,}321$ and $5{,}238{,}125{,}261{,}164{,}811{,}401$. These are maxima over survivors only and are not the largest least shifts in the range;
-see Section~\ref{sec:pw}.
+Among prime survivors, the following primes attain the largest recorded shifts.
+\begin{center}
+\small
+\begin{tabular}{@{}lrl@{}}\toprule
+Search & Shift & Primes\\\midrule
+All types & 131 & $4{,}994{,}614{,}427{,}119{,}973{,}041$\\
+ & & $6{,}997{,}626{,}847{,}528{,}427{,}881$\\
+ & & $9{,}110{,}181{,}748{,}176{,}549{,}769$\\
+Type~II & 143 & $4{,}888{,}926{,}883{,}453{,}933{,}321$\\
+ & & $5{,}238{,}125{,}261{,}164{,}811{,}401$\\\bottomrule
+\end{tabular}
+\end{center}
+These maxima concern survivors only. A prime removed earlier by a filter can have a larger least shift, as Section~\ref{sec:pw} illustrates.
 \end{sloppypar}
 
 \input{sec_pw}
 
-\section{Reproducing the computation}
+\section{Reproducing the computation}\label{sec:repro}
 
 The software is Python 3.12 with numba 0.68 (compiled, multi-threaded inner loop), numpy,
-sympy and gmpy2. The code is at
-\url{https://github.com/tonal-architect/erdos-straus-1e19},
-and the code together with all data at \url{https://doi.org/10.5281/zenodo.25268225}; the README
-gives the command line for every run, and \texttt{SHA256SUMS.txt} a checksum for every
-file. The code is released under the MIT license and the data under CC~BY~4.0. A chunk is identified by its first $k$; any chunk can be
+sympy and gmpy2. The code, paper and data are archived at \url{https://doi.org/10.5281/zenodo.25268224} (all versions). The README describes the production commands. The file \texttt{SHA256SUMS.txt} lists checksums for each unpacked file. The code is released under the MIT license and the data under CC~BY~4.0. A chunk is identified by its first $k$; any chunk can be
 rerun in isolation and compared with the published per-chunk record and survivor list.
 
 \section*{Use of AI tools}
-The software and the text of this paper were written by an AI system (Claude, Anthropic)
-working under the author's direction. The author set the goals, ran the computations and made
-the decisions about checking and publication. The prediction in Section~\ref{sec:pw} has not
-been reviewed by an outside mathematician. The author takes full responsibility for the
-content.
+Claude (Anthropic) wrote the original software and manuscript under the author's direction. The author set the goals, ran the computations and made the decisions about checking and publication. OpenAI Codex (GPT-6) checked the identities and published certificates, tested selected sieve windows and revised the text and table generator. This additional check did not repeat the full search. The prediction in Section~\ref{sec:pw} has not been reviewed by an outside mathematician. The author takes full responsibility for the content.
 
 \begin{thebibliography}{99}
 \bibitem{AA} Anonymous, Local obstructions and slowly growing search depth in the

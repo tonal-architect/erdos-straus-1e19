@@ -30,11 +30,12 @@ least Type~I shifts, that of the least Type~II shifts beyond $10^{7}$, and the c
 \subsection{Definitions}
 
 \begin{definition}
-For a prime $p \equiv 1 \pmod{24}$ and $t \equiv 3 \pmod 4$ with $p \nmid t$, put
+For a prime $p \equiv 1 \pmod{24}$ and a positive integer $t \equiv 3 \pmod 4$ with $p \nmid t$, put
 $x = (p+t)/4$. Let $t_{\mathrm{II}}(p)$ be the least such $t$ for which $x$ has divisors
 $d_1, d_2$ with $t \mid d_1 + d_2$, and $t_{\mathrm{I}}(p)$ the least such $t$ for which
 $x$ has divisors $d_1, d_2$ with $t \mid d_1 + p\,d_2$. Let
 $t(p) = \min(t_{\mathrm{I}}(p), t_{\mathrm{II}}(p))$.
+An empty set of admissible shifts has minimum $+\infty$.
 \end{definition}
 
 \begin{proposition}\label{prop:types}
@@ -78,7 +79,7 @@ We computed $t_{\mathrm{I}}(p)$, $t_{\mathrm{II}}(p)$ and $t(p)$ for \emph{every
 $p \equiv 1 \pmod{24}$ below \BOUND\ (there are \NPRIMES), by factoring $x$ for
 $t = 3, 7, 11, \dots$. This is a direct computation by a single program on one machine; it
 is not certified in the way Theorems~\ref{thm:main} and~\ref{thm:t2} are, and we report
-it as data.
+it as data. The archive supplies aggregate histograms, records and selected exceptional cases. Recomputing individual minima requires running the search program.
 
 \begin{enumerate}
 \item Every such prime has both a Type~I and a Type~II solution, with
@@ -176,11 +177,11 @@ $0.226$ at $N = 10^{9}$ and $0.223$ at $N = 10^{11}$; corrections of relative or
 are to be expected. Whether there is an asymptotic formula at all is left open in
 \cite{DiVito}.
 
+For Table~\ref{tab:pred} we approximate the average of the model by weighting with the prime density $dp/\log p$. On the scale $u=\log p$ this gives weights $e^u/u$ at 4,000 equally spaced points in each interval, with the first grid starting at $10^3$. The observed proportions include the full ranges. We evaluate the product through $X=p/4$ when $X\le Y=2\cdot10^8$. For $X>Y$ we multiply its value at $Y$ by $\sqrt{\log Y/\log X}$. Thus the predictions are numerical approximations to a heuristic.
+
 \input{tab_pred}
 
-The prediction exceeds the observed proportion by two to three percent in every range
-(Table~\ref{tab:pred}), which is the accuracy one expects from the leading term of an
-asymptotic of Landau type at this height.
+The observed proportions are between $2\%$ and $3\%$ below the model values in all three ranges. The direction of the discrepancy is the same in each range.
 
 A prime is hard when many consecutive shifts fail together. For $T \equiv 3 \pmod 4$ there are
 $(T+1)/4$ shifts up to $T$, and Hughes \cite[Theorem~2]{Hughes}, adapting an argument of Dahan
