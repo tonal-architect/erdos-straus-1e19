@@ -1,9 +1,9 @@
          1,071  LICENSE
         18,657  LICENSE-CC-BY-4.0.txt
-         8,887  README.md
+        10,217  README.md
          1,071  code/LICENSE
         18,657  code/LICENSE-CC-BY-4.0.txt
-         8,887  code/README.md
+        10,217  code/README.md
          7,394  code/build_release.py
          4,333  code/check_squares.py
          1,484  code/check_wheel.py
@@ -101,4 +101,4 @@
     20,956,144  data/wheels/wheel_filters2_5100.npy
     26,630,552  data/wheels/wheel_filters2_T2_12000.npy
 
-102 files, 3,353,292,379 bytes
+102 files, 3,353,295,039 bytes

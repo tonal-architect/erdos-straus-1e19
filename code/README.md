@@ -23,9 +23,31 @@ eliminate.
 - Code: https://github.com/tonal-architect/erdos-straus-1e19
 - Code and all data: https://doi.org/10.5281/zenodo.25268224 (Zenodo, all versions)
 
-On Zenodo the folders are packed as `code.zip` and `data-*.zip`. Unpack all of them into one
-folder, next to this README, so that `code/` and `data/` sit side by side. Then
-`sha256sum -c SHA256SUMS.txt` checks every file.
+## Reconstruct the Zenodo download
+
+If you already have the unpacked `code/` folder from GitHub, skip the join step.
+For the Zenodo download, put `code.zip.001`, `code.zip.002` and `code.zip.003`
+in the same folder. Open a terminal in that folder and run **one** of the
+following commands. The parts must be joined in numerical order.
+
+**Windows Command Prompt (cmd.exe)**
+
+    copy /b code.zip.001+code.zip.002+code.zip.003 code.zip
+
+**macOS or Linux**
+
+    cat code.zip.001 code.zip.002 code.zip.003 > code.zip
+
+Extract the resulting `code.zip` and the three archives `data-thm1.zip`,
+`data-thm2.zip` and `data-other.zip` into the same folder. Merge the data
+folders when prompted. You should see `code/` and `data/` side by side,
+with `code/paper/paper.pdf` and `data/thm1/` directly beneath this root.
+
+Keep the top-level `README.md`, `LICENSE`, `LICENSE-CC-BY-4.0.txt`,
+`MANIFEST.txt` and `SHA256SUMS.txt` in that folder. To verify the unpacked
+files, run `sha256sum -c SHA256SUMS.txt` on Linux or
+`shasum -a 256 -c SHA256SUMS.txt` on macOS. The checksums apply to the
+unpacked files. Keep the three numbered parts until verification succeeds.
 
 ## Changes in 1.1
 
@@ -125,13 +147,11 @@ Laptop: Intel Core Ultra 9 275HX (24 threads). Desktop: Intel Core i9-13900K (32
 Python 3.12, numba 0.68, numpy 2.5, sympy 1.14, gmpy2 2.3. Neither machine has ECC memory;
 see the paper, Section 4, for what was run twice and what was sampled.
 
-## Use of AI
+## Research motivation and use of AI
 
-The software and the text of the paper were written by an AI system (Claude, Anthropic)
-working under the author's direction. The author set the goals, ran the computations and made
-the decisions about checking and publication. The prediction in Section 6 of the paper has not
-been reviewed by an outside mathematician. The author takes full responsibility for the
-content.
+Michael Bushko sought out open problems in which AI-assisted searches might reveal mathematical patterns that had escaped notice. He selected the Erdős–Straus conjecture to explore this possibility in number theory. The focus here is on patterns in how a prime divides the denominators of a three-term unit fraction expansion.
+
+Claude (Anthropic) wrote the original software and manuscript under the author’s direction. OpenAI Codex (GPT-6) checked the mathematical identities and published certificates, sampled the sieve and revised the paper and table generator. This additional check did not repeat the full search. The prediction in Section 6 has not been reviewed by an outside mathematician. The author takes responsibility for the content.
 
 ## License
 
